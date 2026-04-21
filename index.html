@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Shooter Game</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#000;
+font-family:Arial;
+}
+
+#game{
+position:relative;
+width:100vw;
+height:100vh;
+background:radial-gradient(#111,#000);
+overflow:hidden;
+}
+
+#player{
+position:absolute;
+bottom:20px;
+left:50%;
+width:45px;
+height:45px;
+background:#00ffcc;
+transform:translateX(-50%);
+clip-path:polygon(50% 0%,0% 100%,100% 100%);
+}
+
+.enemy{
+position:absolute;
+width:40px;
+height:40px;
+background:red;
+border-radius:8px;
+top:-60px;
+}
+
+.boss{
+position:absolute;
+width:80px;
+height:80px;
+background:purple;
+border-radius:10px;
+top:-100px;
+}
+
+.bullet{
+position:absolute;
+width:5px;
+height:15px;
+background:yellow;
+border-radius:3px;
+}
+
+#score{
+position:absolute;
+top:10px;
+left:10px;
+color:white;
+font-size:18px;
+z-index:10;
+}
+
+/* joystick */
+#joy{
+position:absolute;
+bottom:20px;
+left:20px;
+width:100px;
+height:100px;
+background:rgba(255,255,255,0.1);
+border-radius:50%;
+}
+
+#stick{
+position:absolute;
+width:40px;
+height:40px;
+background:white;
+border-radius:50%;
+top:30px;
+left:30px;
+}
+
+#shootBtn{
+position:absolute;
+bottom:30px;
+right:30px;
+width:70px;
+height:70px;
+background:red;
+border-radius:50%;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<div id="score">Score: 0</div>
+<div id="player"></div>
+
+<div id="joy"><div id="stick"></div></div>
+<div id="shootBtn">FIRE</div>
+</div>
+
+<script>
+const player = document.getElementById("player");
+const scoreText = document.getElementById("score");
+const shootBtn = document.getElementById("shootBtn");
+const stick = document.getElementById("stick");
+
+let score = 0;
+let x = window.innerWidth/2;
+
+// PLAYER MOVE (mouse + touch)
+document.addEventListener("mousemove", e=>{
+x = e.clientX;
+player.style.left = x + "px";
+});
+
+// SHOOT
+shootBtn.addEventListener("click", shoot);
+
+function shoot(){
+let b = document.createElement("div");
+b.classList.add("bullet");
+b.style.left = x + "px";
+b.style.bottom = "70px";
+document.body.appendChild(b);
+
+let y = window.innerHeight - 100;
+
+function move(){
+y -= 10;
+b.style.top = y + "px";
+
+document.querySelectorAll(".enemy, .boss").forEach(en=>{
+let br = b.getBoundingClientRect();
+let er = en.getBoundingClientRect();
+
+if(br.left < er.right && br.right > er.left && br.top < er.bottom && br.bottom > er.top){
+en.remove();
+b.remove();
+score += en.classList.contains("boss") ? 5 : 1;
+scoreText.innerText = "Score: " + score;
+}
+});
+
+if(y > -50){
+requestAnimationFrame(move);
+}else{
+b.remove();
+}
+}
+move();
+}
+
+// ENEMIES
+function spawnEnemy(){
+let e = document.createElement("div");
+e.classList.add("enemy");
+e.style.left = Math.random() * (window.innerWidth - 50) + "px";
+document.body.appendChild(e);
+
+let y = -50;
+
+function fall(){
+y += 4;
+e.style.top = y + "px";
+
+if(y > window.innerHeight){
+e.remove();
+}else{
+requestAnimationFrame(fall);
+}
+}
+fall();
+}
+
+setInterval(spawnEnemy, 800);
+
+// BOSS
+function spawnBoss(){
+let b = document.createElement("div");
+b.classList.add("boss");
+b.style.left = Math.random() * (window.innerWidth - 80) + "px";
+document.body.appendChild(b);
+
+let y = -100;
+
+function fall(){
+y += 2;
+b.style.top = y + "px";
+
+if(y > window.innerHeight){
+b.remove();
+}else{
+requestAnimationFrame(fall);
+}
+}
+fall();
+}
+
+setInterval(spawnBoss, 6000);
+</script>
+
+</body>
+</html>
